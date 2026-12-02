@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Solo Percetakan</title>
+    <meta
+      name="description"
+      content="Website Solo Percetakan dengan landing page, login, registrasi, dan integrasi Supabase."
+    />
+    <link rel="icon" href="assets/Solo%20Percetakan%20Logo.png" type="image/png" />
+    <link rel="stylesheet" href="css/styles.css?v=43" />
+      <link rel="stylesheet" href="css/responsive.css?v=25" />
+  <script src="js/customer-theme.js?v=3"></script>
+  <script src="js/site-language.js?v=6" defer></script>
+</head>
+  <body>
+    <div class="app-shell">
+      <section id="landingPage" class="landing-page">
+        <header class="site-header" aria-label="Navigasi utama">
+          <a class="brand" href="index.html" aria-label="Solo Percetakan">
+            <img src="assets/Solo Percetakan Logo.png" alt="Solo Percetakan" />
+          </a>
+          <button
+            class="nav-toggle"
+            id="navToggle"
+            type="button"
+            aria-label="Buka menu"
+            aria-controls="landingMenuPanel"
+            aria-expanded="false"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <div class="site-menu-panel" id="landingMenuPanel">
+          <nav class="nav-links" id="navLinks">
+            <a class="active" href="#beranda">Beranda</a>
+            <a href="#tentang">Tentang</a>
+            <a href="#produk">Produk</a>
+            <a href="#testimoni">Testimoni</a>
+            <a href="#kontak">Kontak</a>
+          </nav>
+          <div class="nav-actions"><details class="language-picker"><summary aria-label="Pilih bahasa / Choose language" title="Pilih bahasa / Choose language"><img data-current-language-flag src="assets/flag-id.svg" alt="Bahasa Indonesia" /></summary><div class="language-options" role="group" aria-label="Bahasa / Language"><button type="button" data-language="id" aria-label="Bahasa Indonesia" title="Bahasa Indonesia" aria-pressed="true"><img src="assets/flag-id.svg" alt="" /></button><button type="button" data-language="en" aria-label="English" title="English" aria-pressed="false"><img src="assets/flag-gb.svg" alt="" /></button></div></details><div class="customer-theme-control site-theme-control"><span id="customerThemeLabel">Light mode</span><button id="customerThemeToggle" class="customer-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Mode malam"><span aria-hidden="true"></span></button></div>
+            <a class="btn btn-ghost" id="authButton" href="login.html">
+              Login
+            </a>
+            <a class="btn btn-primary" id="registerButton" href="register.html">
+              Daftar Akun
+            </a>
+          </div>
+          </div>
+        </header>
+
+        <main>
+          <section class="hero-section" id="beranda">
+            <div class="hero-copy">
+              <p class="eyebrow">Percetakan Profesional</p>
+              <h1>Solusi <span>Cetak Kreatif</span> untuk Bisnis Anda</h1>
+              <p class="hero-text">
+                Layanan percetakan berkualitas untuk brosur, banner, stiker,
+                kartu nama, poster, undangan, dan berbagai kebutuhan promosi
+                Anda.
+              </p>
+              <div class="hero-actions">
+                <a class="btn btn-primary btn-large" href="login.html">
+                  Masuk
+                </a>
+              </div>
+              <div class="hero-badges" aria-label="Keunggulan layanan">
+                <div>
+                  <span class="badge-icon" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" role="img">
+                      <path d="M24 4 8 10v12c0 10.5 6.8 18.9 16 22 9.2-3.1 16-11.5 16-22V10L24 4Z" />
+                      <path d="m17 24 5 5 10-12" />
+                    </svg>
+                  </span>
+                  <strong>Kualitas Terbaik</strong>
+                </div>
+                <div>
+                  <span class="badge-icon" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" role="img">
+                      <circle cx="24" cy="24" r="16" />
+                      <path d="M24 13v12l8 5" />
+                      <path d="M5 24h7" />
+                      <path d="M8 14l5 3" />
+                    </svg>
+                  </span>
+                  <strong>Proses Cepat</strong>
+                </div>
+                <div>
+                  <span class="badge-icon" aria-hidden="true">
+                    <svg viewBox="0 0 54 48" role="img">
+                      <path d="M4 12h28v24H4V12Z" />
+                      <path d="M32 20h9l7 8v8H32V20Z" />
+                      <path d="M4 36h5" />
+                      <path d="M24 36h12" />
+                      <circle cx="15" cy="36" r="5" />
+                      <circle cx="42" cy="36" r="5" />
+                    </svg>
+                  </span>
+                  <strong>Pengiriman Aman</strong>
+                </div>
+              </div>
+            </div>
+            <div class="hero-visual" aria-hidden="true">
+              <img src="assets/dashboard-welcome-background.png" alt="Produk cetak Solo Percetakan" />
+            </div>
+          </section>
+
+          <section class="about-section section-band" id="tentang">
+            <div class="section-copy">
+              <p class="section-kicker">Tentang Kami</p>
+              <h2>Tentang <span>Solo Percetakan</span></h2>
+              <p>
+                Solo Percetakan adalah layanan percetakan yang menyediakan
+                solusi cetak berkualitas untuk kebutuhan promosi, branding
+                bisnis, maupun acara pribadi.
+              </p>
+              <blockquote>
+                Hasil cetak yang berkualitas, pelayanan profesional, dan harga
+                yang bersaing adalah komitmen kami untuk setiap pelanggan.
+              </blockquote>
+              <div class="about-store-address">
+                <h3>Alamat Toko</h3>
+                <address>
+                  <strong>Ojat Poly / Percetakan</strong><br />
+                  Jl. Pedati 1 No. 51, RT.14/RW.10, Bidara Cina,<br />
+                  Kecamatan Jatinegara, Kota Jakarta Timur,<br />
+                  Daerah Khusus Ibukota Jakarta 13330.
+                </address>
+                <a class="inline-link" href="https://www.google.com/maps/search/?api=1&amp;query=Ojat%20poly%20percetakan%20Jl.%20Pedati%201%20No.51%20Bidara%20Cina%20Jatinegara%20Jakarta%20Timur%2013330" target="_blank" rel="noopener noreferrer">Lihat di Google Maps</a>
+              </div>
+              <iframe
+                class="about-store-map"
+                title="Peta lokasi Ojat Poly / Percetakan di Jalan Pedati 1, Jakarta Timur"
+                src="https://maps.google.com/maps?q=Ojat%20poly%20percetakan%20Jl.%20Pedati%201%20No.51%20Bidara%20Cina%20Jatinegara%20Jakarta%20Timur%2013330&amp;z=16&amp;output=embed"
+                width="760"
+                height="320"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                allowfullscreen
+              ></iframe>
+            </div>
+          </section>
+
+          <section class="products-section" id="produk">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">Produk Kami</p>
+                <h2>Produk</h2>
+              </div>
+              <a href="dashboard.html" class="inline-link">Lihat Semua Produk</a>
+            </div>
+
+            <div class="product-grid" aria-label="Daftar produk">
+              <article class="product-card">
+                <div class="product-art product-art-card"></div>
+                <h3>Kartu Nama</h3>
+                <p>Cetak berkualitas dengan desain profesional.</p>
+                <strong>4.9</strong>
+              </article>
+              <article class="product-card">
+                <div class="product-art product-art-brochure"></div>
+                <h3>Brosur</h3>
+                <p>Desain menarik untuk promosi efektif.</p>
+                <strong>4.8</strong>
+              </article>
+              <article class="product-card">
+                <div class="product-art product-art-banner"></div>
+                <h3>Banner</h3>
+                <p>Pilihan tepat untuk tampilan maksimal.</p>
+                <strong>4.8</strong>
+              </article>
+              <article class="product-card">
+                <div class="product-art product-art-sticker"></div>
+                <h3>Stiker</h3>
+                <p>Warna tajam dengan bahan berkualitas.</p>
+                <strong>4.7</strong>
+              </article>
+              <article class="product-card">
+                <div class="product-art product-art-invite"></div>
+                <h3>Undangan</h3>
+                <p>Elegan dan eksklusif untuk momen istimewa.</p>
+                <strong>4.8</strong>
+              </article>
+              <article class="product-card">
+                <div class="product-art product-art-poster"></div>
+                <h3>Poster</h3>
+                <p>Berbagai ukuran untuk segala kebutuhan.</p>
+                <strong>4.7</strong>
+              </article>
+            </div>
+          </section>
+
+          <section class="testimonial-section" id="testimoni">
+            <p class="section-kicker">Apa Kata Mereka</p>
+            <h2>Testimoni Pelanggan</h2>
+            <div class="testimonial-grid">
+              <article class="testimonial-card">
+                <div class="avatar">AP</div>
+                <h3>Andi Pratama</h3>
+                <p>
+                  Pelayanan cepat dan hasil cetaknya sangat memuaskan. Kualitas
+                  warna dan bahan sesuai dengan yang saya harapkan.
+                </p>
+              </article>
+              <article class="testimonial-card">
+                <div class="avatar">RS</div>
+                <h3>Rina Sari</h3>
+                <p>
+                  Proses pemesanan mudah, respons admin sangat cepat, dan hasil
+                  cetaknya rapi. Pasti akan order lagi.
+                </p>
+              </article>
+              <article class="testimonial-card">
+                <div class="avatar">DL</div>
+                <h3>Dewi Lestari</h3>
+                <p>
+                  Hasil cetak undangannya bagus sekali, desainnya sesuai
+                  permintaan dan selesai tepat waktu.
+                </p>
+              </article>
+            </div>
+          </section>
+
+          <section class="cta-section" id="kontak">
+            <h2>Siap Mencetak Kebutuhan Anda?</h2>
+            <p>
+              Konsultasikan kebutuhan cetak Anda sekarang juga. Kami siap
+              membantu dengan pelayanan terbaik.
+            </p>
+            <a class="btn btn-primary btn-large" id="contactAdmin" href="https://wa.me/6282180009297?text=Halo%20Admin%20Solo%20Percetakan%2C%20saya%20ingin%20konsultasi%20mengenai%20kebutuhan%20cetak." target="_blank" rel="noopener noreferrer">Hubungi Admin</a>
+          </section>
+        </main>
+
+        <footer class="site-footer">
+          <img src="assets/Solo Percetakan Logo.png" alt="Solo Percetakan" />
+          <p>Solusi cetak untuk setiap kesuksesan Anda.</p>
+          <nav aria-label="Navigasi footer">
+            <a href="#beranda">Beranda</a>
+            <a href="#tentang">Tentang</a>
+            <a href="#produk">Produk</a>
+            <a href="#testimoni">Testimoni</a>
+            <a href="#kontak">Kontak</a>
+          </nav>
+          <small>&copy; 2026 Solo Percetakan. Semua Hak Dilindungi.</small>
+        </footer>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="orderModal" hidden>
+      <div
+        class="order-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="orderTitle"
+      >
+        <button
+          class="modal-close"
+          id="closeOrderModal"
+          type="button"
+          aria-label="Tutup formulir"
+        >
+          Tutup
+        </button>
+        <div>
+          <p class="section-kicker">Form Pemesanan</p>
+          <h2 id="orderTitle">Ceritakan kebutuhan cetak Anda</h2>
+          <p class="modal-copy">
+            Data akan tersimpan ke Supabase jika konfigurasi sudah diisi.
+          </p>
+        </div>
+        <form id="orderForm" class="order-form">
+          <div class="two-fields">
+            <label class="field">
+              <span>Nama</span>
+              <input
+                id="orderName"
+                type="text"
+                name="name"
+                placeholder="Nama lengkap"
+                required
+              />
+            </label>
+            <label class="field">
+              <span>Telepon</span>
+              <input
+                id="orderPhone"
+                type="tel"
+                name="phone"
+                placeholder="Nomor WhatsApp"
+                required
+              />
+            </label>
+          </div>
+          <label class="field">
+            <span>Email</span>
+            <input
+              id="orderEmail"
+              type="email"
+              name="email"
+              placeholder="Email aktif"
+              required
+            />
+          </label>
+          <div class="two-fields">
+            <label class="field">
+              <span>Produk</span>
+              <select id="orderProduct" name="product" required>
+                <option value="">Pilih produk</option>
+                <option>Kartu Nama</option>
+                <option>Brosur</option>
+                <option>Banner</option>
+                <option>Stiker</option>
+                <option>Undangan</option>
+                <option>Poster</option>
+                <option>Lainnya</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Jumlah</span>
+              <input
+                id="orderQuantity"
+                type="number"
+                name="quantity"
+                placeholder="100"
+                min="1"
+                required
+              />
+            </label>
+          </div>
+          <label class="field">
+            <span>Catatan</span>
+            <textarea
+              id="orderNote"
+              name="note"
+              rows="4"
+              placeholder="Ukuran, bahan, deadline, atau detail desain"
+            ></textarea>
+          </label>
+          <button class="btn btn-primary btn-full" type="submit">
+            Kirim Pesanan
+          </button>
+          <p class="form-status" id="orderStatus" role="status"></p>
+        </form>
+      </div>
+    </div>
+
+
+    <script type="module" src="js/landing-nav.js?v=4"></script>
+    <script type="module" src="js/runtime.js?v=1"></script>
+  </body>
+</html>

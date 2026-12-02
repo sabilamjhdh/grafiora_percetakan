@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="js/customer-theme.js?v=3"></script>
+    <title>Dashboard Pelanggan - Solo Percetakan</title>
+    <meta name="description" content="Dashboard pelanggan Solo Percetakan." />
+    <link rel="icon" href="assets/Solo%20Percetakan%20Logo.png" type="image/png" />
+    <link rel="stylesheet" href="css/styles.css?v=47" />
+      <link rel="stylesheet" href="css/responsive.css?v=26" />
+  <script src="js/site-language.js?v=6" defer></script>
+</head>
+  <body class="dashboard-page customer-dashboard">
+    <div class="customer-shell">
+      <aside class="customer-sidebar" id="customerSidebar">
+        <div class="customer-brand-row">
+          <a class="customer-brand" href="dashboard.html" aria-label="Solo Percetakan">
+            <img src="assets/Solo Percetakan Logo.png" alt="Solo Percetakan" />
+          </a>
+          <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Tutup sidebar" aria-expanded="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+
+        <nav class="customer-nav" aria-label="Menu pelanggan">
+          <button class="active" type="button" data-view="home" title="Beranda">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7" /><path d="M5 10v10h14V10" /><path d="M9 20v-6h6v6" /></svg>
+            </span>
+            <span class="nav-label">Beranda</span>
+          </button>
+          <button type="button" data-view="catalog" title="Katalog Produk">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 6h16" /><path d="M4 12h16" /><path d="M4 18h16" /><path d="M7 4v4" /><path d="M12 10v4" /><path d="M17 16v4" /></svg>
+            </span>
+            <span class="nav-label">Katalog Produk</span>
+          </button>
+          <button type="button" data-view="favorites" title="Favorit Saya">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.4 5.4 0 0 0-7.7 0L12 5.7l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7L12 21l8.8-8.7a5.4 5.4 0 0 0 0-7.7Z" /></svg>
+            </span>
+            <span class="nav-label">Favorit Saya</span>
+          </button>
+          <button type="button" data-view="status" title="Status Pesanan">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z" /><path d="m8 12 3 3 5-6" /></svg>
+            </span>
+            <span class="nav-label">Status Pesanan</span>
+          </button>
+          <button type="button" data-view="gallery" title="Testimoni & Galeri">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z" /><path d="m4 15 4-4 4 4 3-3 5 5" /><circle cx="16" cy="9" r="1.5" /></svg>
+            </span>
+            <span class="nav-label">Testimoni & Galeri</span>
+          </button>
+          <button type="button" data-view="profile" title="Profil Saya">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 20c1.8-4 5-6 8-6s6.2 2 8 6" /></svg>
+            </span>
+            <span class="nav-label">Profil Saya</span>
+          </button>
+        </nav>
+
+        <div class="customer-sidebar-footer">
+          <div class="sidebar-language-row"><span data-language-label>Bahasa</span><details class="language-picker"><summary aria-label="Pilih bahasa / Choose language" title="Pilih bahasa / Choose language"><img data-current-language-flag src="assets/flag-id.svg" alt="Bahasa Indonesia" /></summary><div class="language-options" role="group" aria-label="Bahasa / Language"><button type="button" data-language="id" aria-label="Bahasa Indonesia" title="Bahasa Indonesia" aria-pressed="true"><img src="assets/flag-id.svg" alt="" /></button><button type="button" data-language="en" aria-label="English" title="English" aria-pressed="false"><img src="assets/flag-gb.svg" alt="" /></button></div></details></div>
+          <div class="customer-theme-control">
+            <span id="customerThemeLabel">Light mode</span>
+            <button id="customerThemeToggle" class="customer-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Mode malam" title="Ubah mode tampilan"><span aria-hidden="true"></span></button>
+          </div>
+          <button class="sidebar-logout" id="sidebarLogout" type="button" title="Keluar dari akun">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M10 5H5v14h5" /><path d="M14 8l4 4-4 4" /><path d="M18 12H9" /></svg>
+            </span>
+            <span class="nav-label">Keluar</span>
+          </button>
+        </div>
+      </aside>
+
+      <section class="customer-workspace">
+        <header class="customer-topbar">
+          <button class="customer-menu" id="customerMenu" type="button" aria-label="Buka menu">Menu</button>
+          <label class="customer-search">
+            <span>Cari</span>
+            <input id="dashboardSearch" type="search" placeholder="Cari produk, kategori, atau layanan..." />
+          </label>
+          <div class="customer-top-actions">
+            <button class="top-icon" type="button" data-view="cart" aria-label="Keranjang">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 6h15l-2 8H8L6 3H3" />
+                <circle cx="9" cy="20" r="1.5" />
+                <circle cx="18" cy="20" r="1.5" />
+              </svg>
+              <span id="cartCount">0</span>
+            </button>
+            <button class="top-icon" type="button" data-view="notifications" aria-label="Notifikasi">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                <path d="M10 21h4" />
+              </svg>
+              <span id="notificationCount">0</span>
+            </button>
+            <button class="customer-user" type="button" data-view="profile">
+              <span class="user-dot"></span>
+              <strong id="topUserName">Pelanggan</strong>
+            </button>
+          </div>
+        </header>
+
+        <main class="customer-content" id="dashboardContent" tabindex="-1"></main>
+      </section>
+    </div>
+
+    <div class="confirm-modal-backdrop" id="removeConfirmModal" hidden>
+      <section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="removeConfirmTitle">
+        <h2 id="removeConfirmTitle">Hapus produk?</h2>
+        <p id="removeConfirmText">Apakah Anda yakin ingin menghapus produk ini dari keranjang?</p>
+        <div class="confirm-actions">
+          <button class="btn btn-ghost" id="cancelRemove" type="button">Batal</button>
+          <button class="btn btn-danger-fill" id="confirmRemove" type="button">Ya, Hapus</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="confirm-modal-backdrop" id="paymentModal" hidden>
+      <section class="confirm-modal payment-modal" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
+        <header class="payment-modal-head">
+          <div>
+            <span>Pelunasan Pesanan</span>
+            <h2 id="paymentModalTitle">Lakukan Pembayaran</h2>
+          </div>
+          <button class="payment-modal-close" id="closePayment" type="button" aria-label="Tutup pembayaran">Tutup</button>
+        </header>
+        <div id="paymentModalBody"></div>
+        <div class="confirm-actions payment-modal-actions">
+          <button class="btn btn-ghost" id="cancelPayment" type="button">Batal</button>
+          <button class="btn btn-primary" id="confirmPayment" type="button">Konfirmasi Pelunasan</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="confirm-modal-backdrop" id="logoutConfirmModal" hidden>
+      <section class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="logoutConfirmTitle">
+        <h2 id="logoutConfirmTitle">Keluar dari akun?</h2>
+        <p>Apakah Anda yakin ingin keluar dari akun Solo Percetakan? Anda perlu login kembali untuk membuka dashboard.</p>
+        <div class="confirm-actions">
+          <button class="btn btn-ghost" id="cancelLogout" type="button">Batal</button>
+          <button class="btn btn-primary" id="confirmLogout" type="button">Ya, Keluar</button>
+        </div>
+      </section>
+    </div>
+
+    <dialog id="feedbackDialog" class="feedback-dialog" aria-labelledby="feedbackTitle" aria-describedby="feedbackMessage">
+      <div class="feedback-symbol" aria-hidden="true">!</div>
+      <h2 id="feedbackTitle">Periksa kembali</h2>
+      <p id="feedbackMessage"></p>
+      <div class="feedback-actions"><button class="btn btn-ghost" type="button" data-feedback-cancel>Batal</button><button class="btn btn-blue" type="button" data-feedback-confirm>Mengerti</button></div>
+    </dialog>
+    <script type="module" src="js/runtime.js?v=11"></script>
+  </body>
+</html>

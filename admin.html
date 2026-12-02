@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Admin - Solo Percetakan</title>
+    <meta name="description" content="Dashboard admin Solo Percetakan untuk mengelola pesanan, pembayaran, produk, pelanggan, dan notifikasi." />
+    <link rel="icon" href="assets/Solo%20Percetakan%20Logo.png" type="image/png" />
+    <link rel="stylesheet" href="css/styles.css?v=46" />
+    <link rel="stylesheet" href="css/admin-polish.css?v=7" />
+      <link rel="stylesheet" href="css/responsive.css?v=28" />
+  <script src="js/customer-theme.js?v=3"></script>
+  <script src="js/site-language.js?v=6" defer></script>
+</head>
+  <body class="dashboard-page admin-dashboard">
+    <div class="admin-shell">
+      <aside class="admin-sidebar">
+        <a class="admin-brand" href="admin.html" aria-label="Dashboard admin Solo Percetakan">
+          <img src="assets/Solo Percetakan Logo.png" alt="Solo Percetakan" />
+          <span>Admin Panel</span>
+        </a>
+
+        <button id="adminMenuToggle" class="icon-button admin-menu-toggle" type="button" aria-label="Buka menu admin" aria-expanded="false" aria-controls="adminNav">&#9776;</button>
+        <nav id="adminNav" class="admin-nav" aria-label="Menu admin">
+          <p class="admin-nav-group">UTAMA</p>
+          <button class="active" type="button" data-view="overview"><svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Ringkasan</span></button>
+          <button type="button" data-view="orders"><svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 15h6"/></svg><span>Pesanan</span></button>
+          <button type="button" data-view="payments"><svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg><span>Pembayaran</span></button>
+          <p class="admin-nav-group">KATALOG & INVENTORI</p>
+          <button type="button" data-view="products"><svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5v9l-9 5-9-5V8l9-5Zm0 10 9-5M12 13 3 8M12 13v9M7 5l9 5"/></svg><span>Produk</span></button>
+          <button type="button" data-view="stock"><svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18v12H3zM2 4h20v5H2zM9 13h6"/></svg><span>Stok Bahan</span></button>
+          <button type="button" data-view="gateways"><svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5M16 3v5M5 8h14v3a7 7 0 0 1-14 0V8Zm7 10v4"/></svg><span>Gateway</span></button>
+          <p class="admin-nav-group">PELANGGAN & KOMUNIKASI</p>
+          <button type="button" data-view="testimonials"><svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg><span>Testimoni</span></button>
+          <button type="button" data-view="users"><svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Pengguna</span></button>
+          <button type="button" data-view="customers"><svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M16 4a3 3 0 0 1 0 6M19 14a6 6 0 0 1 3 5v2"/></svg><span>Pelanggan</span></button>
+          <button type="button" data-view="chat"><svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a9 9 0 0 1-9 9H4l-3 2 2-6a9 9 0 1 1 18-5Z M7 10h10M7 14h6"/></svg><span>Chat Pelanggan</span></button>
+          <button type="button" data-view="notifications"><svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Notifikasi</span></button>
+          <p class="admin-nav-group">ADMINISTRASI</p>
+          <button type="button" data-view="reports"><svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H5v20h14V7l-5-5Zm0 0v5h5M8 17v-3M12 17v-6M16 17v-4"/></svg><span>Laporan</span></button>
+          <button type="button" data-view="settings"><svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg><span>Pengaturan</span></button>
+        </nav>
+
+        <button class="admin-logout" id="adminLogout" type="button"><svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v16h5M13 8l4 4-4 4M8 12h13"/></svg><span>Keluar</span></button>
+      </aside>
+
+      <section class="admin-workspace">
+        <header class="admin-topbar">
+          <label class="admin-search">
+            <span>Cari</span>
+            <input id="adminSearch" type="search" placeholder="Cari pesanan, produk, pelanggan..." />
+          </label>
+          <div class="admin-topmeta"><details class="language-picker admin-language-picker"><summary aria-label="Pilih bahasa / Choose language" title="Pilih bahasa / Choose language"><img data-current-language-flag src="assets/flag-id.svg" alt="Bahasa Indonesia" /></summary><div class="language-options" role="group" aria-label="Bahasa / Language"><button type="button" data-language="id" aria-label="Bahasa Indonesia" title="Bahasa Indonesia" aria-pressed="true"><img src="assets/flag-id.svg" alt="" /></button><button type="button" data-language="en" aria-label="English" title="English" aria-pressed="false"><img src="assets/flag-gb.svg" alt="" /></button></div></details><div class="customer-theme-control site-theme-control"><span id="customerThemeLabel">Light mode</span><button id="customerThemeToggle" class="customer-theme-switch" type="button" role="switch" aria-checked="false" aria-label="Mode malam"><span aria-hidden="true"></span></button></div>
+            <div id="adminInbox" class="admin-inbox"></div>
+            <span id="adminToday">Hari ini</span>
+            <strong id="adminName">Admin Solo Percetakan</strong>
+          </div>
+        </header>
+
+        <main class="admin-content" id="adminContent" tabindex="-1"></main>
+      </section>
+    </div>
+
+    <div class="confirm-modal-backdrop" id="adminOrderModal" hidden>
+      <section class="confirm-modal admin-order-modal" role="dialog" aria-modal="true" aria-labelledby="adminOrderModalTitle">
+        <header class="admin-modal-head">
+          <div>
+            <span>Detail Pesanan</span>
+            <h2 id="adminOrderModalTitle">Rincian Pesanan</h2>
+          </div>
+          <button class="payment-modal-close" id="closeAdminOrderModal" type="button">Tutup</button>
+        </header>
+        <div id="adminOrderModalBody"></div>
+      </section>
+    </div>
+
+    <script type="module" src="js/runtime.js?v=11"></script>
+  </body>
+</html>

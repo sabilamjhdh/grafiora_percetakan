@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Registrasi - Solo Percetakan</title>
+    <meta name="description" content="Registrasi akun Solo Percetakan." />
+    <link
+      rel="icon"
+      href="assets/Solo%20Percetakan%20Logo.png"
+      type="image/png"
+    />
+    <link rel="stylesheet" href="css/styles.css?v=44" />
+      <link rel="stylesheet" href="css/responsive.css?v=22" />
+  <script src="js/customer-theme.js?v=3"></script>
+  <script src="js/site-language.js?v=6" defer></script>
+</head>
+  <body class="auth-motion auth-open auth-register">
+    <section class="auth-page">
+      <div class="auth-card">
+        <div class="auth-form-panel">
+          <div class="auth-topbar">
+            <a
+              class="auth-logo"
+              href="index.html"
+              aria-label="Kembali ke beranda"
+            >
+              <img
+                src="assets/Solo Percetakan Logo.png"
+                alt="Solo Percetakan"
+              />
+            </a>
+            <a class="auth-back-button" href="index.html">Kembali</a>
+          </div>
+
+          <div class="auth-copy">
+            <h1>Daftar Akun</h1>
+            <p>Isi data diri Anda untuk membuat akun di Solo Percetakan.</p>
+          </div>
+
+          <form class="auth-form" id="registerForm" autocomplete="on">
+            <label class="field">
+              <span>Nama Lengkap</span>
+              <input
+                id="registerName"
+                type="text"
+                name="name"
+                placeholder="Nama Lengkap"
+                required
+              />
+            </label>
+            <label class="field">
+              <span>Email</span>
+              <input
+                id="registerEmail"
+                type="email"
+                name="email"
+                placeholder="Email"
+                required
+              />
+            </label>
+            <label class="field">
+              <span>Nomor Telepon</span>
+              <input
+                id="registerPhone"
+                type="tel"
+                name="phone"
+                placeholder="Nomor Telepon"
+                required
+              />
+            </label>
+            <label class="field password-field">
+              <span>Password</span>
+              <input
+                id="registerPassword"
+                type="password"
+                name="password"
+                autocomplete="new-password"
+                placeholder="Minimal 6 karakter"
+                minlength="6"
+                required
+              />
+              <button
+                class="toggle-password"
+                type="button"
+                data-toggle-password="registerPassword"
+              >
+                Lihat
+              </button>
+            </label>
+            <label class="field password-field">
+              <span>Konfirmasi Password</span>
+              <input
+                id="registerConfirmPassword"
+                type="password"
+                name="confirmPassword"
+                placeholder="Konfirmasi Password"
+                minlength="6"
+                required
+              />
+              <button
+                class="toggle-password"
+                type="button"
+                data-toggle-password="registerConfirmPassword"
+              >
+                Lihat
+              </button>
+            </label>
+            <button class="btn btn-blue btn-full" type="submit">Daftar</button>
+            <p class="switch-copy">
+              Sudah punya akun? <a href="login.html">Login di sini</a>
+            </p>
+            <p class="form-status" id="registerStatus" role="status"></p>
+          </form>
+        </div>
+
+        <div class="auth-visual-panel">
+          <p>Bersama Wujudkan Ide Jadi Nyata</p>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="js/runtime.js?v=1"></script>
+  </body>
+</html>

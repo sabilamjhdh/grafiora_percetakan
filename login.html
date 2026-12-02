@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Solo Percetakan</title>
+    <meta name="description" content="Login akun Solo Percetakan." />
+    <link
+      rel="icon"
+      href="assets/Solo%20Percetakan%20Logo.png"
+      type="image/png"
+    />
+    <link rel="stylesheet" href="css/styles.css?v=44" />
+      <link rel="stylesheet" href="css/responsive.css?v=22" />
+  <script src="js/customer-theme.js?v=3"></script>
+  <script src="js/site-language.js?v=6" defer></script>
+</head>
+  <body class="auth-motion auth-open">
+    <section class="auth-page">
+      <div class="auth-card">
+        <div class="auth-form-panel">
+          <div class="auth-topbar">
+            <a
+              class="auth-logo"
+              href="index.html"
+              aria-label="Kembali ke beranda"
+            >
+              <img
+                src="assets/Solo Percetakan Logo.png"
+                alt="Solo Percetakan"
+              />
+            </a>
+            <a class="auth-back-button" href="index.html">Kembali</a>
+          </div>
+
+          <div class="auth-copy">
+            <h1>Selamat Datang Kembali</h1>
+            <p>Silakan login untuk melanjutkan ke akun Anda.</p>
+          </div>
+
+          <form class="auth-form" id="loginForm" autocomplete="on">
+            <label class="field">
+              <span>Email</span>
+              <input
+                id="loginEmail"
+                type="email"
+                name="email"
+                autocomplete="username"
+                placeholder="Alamat email"
+                required
+              />
+            </label>
+            <label class="field password-field">
+              <span>Password</span>
+              <input
+                id="loginPassword"
+                type="password"
+                name="password"
+                autocomplete="current-password"
+                placeholder="Password"
+                required
+              />
+              <button
+                class="toggle-password"
+                type="button"
+                data-toggle-password="loginPassword"
+              >
+                Lihat
+              </button>
+            </label>
+            <div class="form-row">
+              <button class="text-button" id="forgotPassword" type="button">
+                Lupa password?
+              </button>
+            </div>
+            <button class="btn btn-blue btn-full" type="submit">Login</button>
+            <p class="switch-copy">
+              Belum punya akun? <a href="register.html">Daftar di sini</a>
+            </p>
+            <p class="form-status" id="loginStatus" role="status"></p>
+          </form>
+        </div>
+
+        <div class="auth-visual-panel">
+          <p>Cetak Lebih Mudah, Hasil Lebih Berkualitas</p>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="js/runtime.js?v=1"></script>
+  </body>
+</html>
