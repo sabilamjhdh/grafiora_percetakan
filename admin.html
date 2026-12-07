@@ -7,10 +7,11 @@
     <meta name="description" content="Dashboard admin Solo Percetakan untuk mengelola pesanan, pembayaran, produk, pelanggan, dan notifikasi." />
     <link rel="icon" href="assets/Solo%20Percetakan%20Logo.png" type="image/png" />
     <link rel="stylesheet" href="css/styles.css?v=46" />
-    <link rel="stylesheet" href="css/admin-polish.css?v=7" />
-      <link rel="stylesheet" href="css/responsive.css?v=28" />
+    <link rel="stylesheet" href="css/admin-polish.css?v=25" />
+      <link rel="stylesheet" href="css/responsive.css?v=30" />
   <script src="js/customer-theme.js?v=3"></script>
-  <script src="js/site-language.js?v=6" defer></script>
+  <script src="js/site-language.js?v=11" defer></script>
+<script type="module" src="js/visitor-statistics.js?v=2"></script>
 </head>
   <body class="dashboard-page admin-dashboard">
     <div class="admin-shell">
@@ -25,6 +26,7 @@
           <p class="admin-nav-group">UTAMA</p>
           <button class="active" type="button" data-view="overview"><svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Ringkasan</span></button>
           <button type="button" data-view="orders"><svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 15h6"/></svg><span>Pesanan</span></button>
+          <button type="button" id="sidebarStoreOrder" data-action="new-store-order"><svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18M5 10v11h14V10M3 10l2-7h14l2 7M9 21v-7h6v7"/><path d="M8 3v7M16 3v7"/></svg><span>Pesanan Toko</span></button>
           <button type="button" data-view="payments"><svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg><span>Pembayaran</span></button>
           <p class="admin-nav-group">KATALOG & INVENTORI</p>
           <button type="button" data-view="products"><svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5v9l-9 5-9-5V8l9-5Zm0 10 9-5M12 13 3 8M12 13v9M7 5l9 5"/></svg><span>Produk</span></button>
@@ -74,6 +76,6 @@
       </section>
     </div>
 
-    <script type="module" src="js/runtime.js?v=11"></script>
+    <script type="module" src="js/runtime.js?v=33"></script>
   </body>
 </html>
