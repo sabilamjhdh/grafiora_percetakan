@@ -222,7 +222,7 @@ const normalizeOrder = (order) => ({
 
 const getOrders = () => readStorage(ordersKey, []).map(normalizeOrder);
 const saveOrders = (orders) => writeStorage(ordersKey, orders);
-const getUsers = () => readStorage(demoUsersKey, []);
+const getUsers = () => readStorage(demoUsersKey, []).filter(user=>!user.role||user.role==='customer');
 let adminNotifications = [];
 const getNotifications = () => adminNotifications;
 const saveNotifications = (notifications) => writeStorage(notificationsKey, notifications);
@@ -340,7 +340,9 @@ const renderOverview = () => {
       <article class="admin-metric admin-metric-active"><svg class="admin-metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6M21 3v6h-6M12 7v5l3 2"/></svg><span>Pesanan Aktif</span><strong>${active.length}</strong><small>Belum selesai atau batal</small></article>
       <article class="admin-metric admin-metric-payment"><svg class="admin-metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg><span>Perlu Pelunasan</span><strong>${needPayment.length}</strong><small>Menunggu pembayaran akhir</small></article>
       <article class="admin-metric admin-metric-revenue"><svg class="admin-metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 16v-4M12 16V8M18 16V4"/></svg><span>Omzet Lunas</span><strong>${money(revenue)}</strong><small>Pesanan dengan status lunas</small></article>
+      <article class="admin-metric admin-registered-count"><span>Pelanggan Terdaftar</span><strong>${getUsers().length}</strong></article>
     </section>
+
     <section class="admin-work-grid">
       <div class="admin-panel">
         <h2>Prioritas Hari Ini</h2>
@@ -392,7 +394,7 @@ const renderPayments = () => {
           ${orders.map((order) => {
             const totals = orderTotals(order);
             const methods = paymentMethodOptions(order.deliveryMethod);
-            return `<tr><td><strong>${order.id}</strong><small>${escapeHtml(order.customerName)}</small></td><td>${order.deliveryMethod}</td><td>${escapeHtml(order.paymentMethod)}</td><td>${paymentPill(order.paymentStatus)}</td><td><strong>${money(totals.remaining)}</strong></td><td class="admin-table-actions">${!["Menunggu Verifikasi DP", "Menunggu Verifikasi Pelunasan"].includes(order.paymentStatus) ? `<span class="admin-muted">${escapeHtml(order.paymentStatus)}</span>` : `<button class="btn btn-primary" type="button" data-action="approve-payment" data-order="${order.id}">Konfirmasi ${order.paymentStatus === "Menunggu Verifikasi DP" ? "DP" : "Pelunasan"}</button><button class="btn btn-ghost btn-danger" type="button" data-action="reject-payment" data-order="${order.id}">Tolak Bukti</button>`}<button class="btn btn-ghost" type="button" data-action="open-order" data-order="${order.id}">Detail</button></td></tr>`;
+            return `<tr><td><strong>${order.id}</strong><small>${escapeHtml(order.customerName)}</small></td><td>${order.deliveryMethod}</td><td>${escapeHtml(order.paymentMethod)}</td><td>${paymentPill(order.paymentStatus)}</td><td><strong>${money(totals.remaining)}</strong></td><td class="admin-table-actions">${!["Menunggu Verifikasi DP", "Menunggu Verifikasi Pelunasan"].includes(order.paymentStatus) ? '' : `<button class="btn btn-primary" type="button" data-action="approve-payment" data-order="${order.id}">Konfirmasi ${order.paymentStatus === "Menunggu Verifikasi DP" ? "DP" : "Pelunasan"}</button><button class="btn btn-ghost btn-danger" type="button" data-action="reject-payment" data-order="${order.id}">Tolak Bukti</button>`}<button class="btn btn-ghost" type="button" data-action="open-order" data-order="${order.id}">Detail</button></td></tr>`;
           }).join("")}
         </tbody></table>
       </div>
@@ -403,7 +405,7 @@ const renderPayments = () => {
 const variantPriceInputs = product => {
   const card=isBusinessCard(product);
   const config=card?cardSettings(product):variantConfig(product);
-  const unit=card?'pcs':'paket';
+  const unit=card||product.quantityUnit==='pcs'||product.packSize===1?'pcs':'paket';
   return `<div data-variant-prices>${[['material',config.materialPrices,'Harga bahan'],['finishing',config.finishingPrices,'Tambahan finishing']].map(([kind,rates,label])=>Object.entries(rates).map(([name,value])=>`<label>${label}: ${escapeHtml(name)} (Rp/${unit})<input type="number" ${card?'data-card-rate':'data-variant-rate'}="${kind}" data-rate-name="${escapeHtml(name)}" min="${kind==='material'?1:0}" step="1" value="${value??''}" placeholder="Belum tersedia" /></label>`).join('')).join('')}</div>`;
 };
 const productEditorRows = () => getProducts().map((product) => `
@@ -500,13 +502,13 @@ const renderCustomers = () => {
   const users = getUsers();
   const fallbackUsers = users;
   return `
-    ${adminSectionTitle("Data Pelanggan")}
+    ${adminSectionTitle("Data Pelanggan")}<p>${users.length} pelanggan terdaftar, termasuk yang belum memiliki pesanan.</p>
     <section class="admin-panel">
       <div class="admin-table-wrap">
-        <table class="dash-table admin-table"><thead><tr><th>Nama</th><th>Email</th><th>No. Telepon</th><th>Total Pesanan</th><th>Terdaftar</th></tr></thead><tbody>
+        <table class="dash-table admin-table"><thead><tr><th>Nama</th><th>Email</th><th>No. Telepon</th><th>Total Pesanan</th><th>Terdaftar</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
           ${fallbackUsers.map((user) => {
             const orderCount = getOrders().filter((order) => order.customerId === user.id).length;
-            return `<tr><td><strong>${escapeHtml(user.full_name || "Pelanggan")}</strong></td><td>${escapeHtml(user.email || "-")}</td><td>${escapeHtml(user.phone || "-")}</td><td>${orderCount}</td><td>${user.created_at ? new Date(user.created_at).toLocaleDateString("id-ID") : "-"}</td></tr>`;
+            return `<tr><td><strong>${escapeHtml(user.full_name || user.name || "Pelanggan")}</strong></td><td>${escapeHtml(user.email || "-")}</td><td>${escapeHtml(user.phone || "-")}</td><td>${orderCount}</td><td>${user.created_at ? new Date(user.created_at).toLocaleDateString("id-ID") : "-"}</td><td>${escapeHtml(user.status||'Aktif')}</td><td class="admin-table-actions">${runtime.user?.role==='admin'?`<button type="button" class="btn btn-ghost" data-action="customer-status" data-customer="${escapeHtml(user.id)}">${user.status==='Nonaktif'?'Aktifkan':'Nonaktifkan'}</button>`:'Hanya admin'}</td></tr>`;
           }).join("")}
         </tbody></table>
       </div>
@@ -628,7 +630,7 @@ const renderUsers = () => {
         <div class="admin-panel">
           <h2>Pelanggan Terdaftar</h2>
           <div class="admin-compact-list">
-            ${fallbackCustomers.map((user) => `<article><strong>${escapeHtml(user.full_name || "Pelanggan")}</strong><span>${escapeHtml(user.email || "-")} - ${escapeHtml(user.phone || "-")}</span><small>${user.created_at ? new Date(user.created_at).toLocaleDateString("id-ID") : "-"}</small></article>`).join("")}
+            ${fallbackCustomers.map((user) => `<article><strong>${escapeHtml(user.full_name || user.name || "Pelanggan")}</strong><span>${escapeHtml(user.email || "-")} - ${escapeHtml(user.phone || "-")}</span><small>${user.created_at ? new Date(user.created_at).toLocaleDateString("id-ID") : "-"}</small></article>`).join("")}
           </div>
         </div>
       </div>
@@ -650,16 +652,21 @@ const renderNotifications = () => `
     <div class="admin-panel">
       <h2>Riwayat Notifikasi</h2>
       <div class="admin-notification-list">
-        ${getNotifications().map((notification) => `<article class="admin-notification-entry ${notification.read ? 'is-read' : 'is-unread'}"><div class="admin-notification-meta"><span>${escapeHtml(notification.type)}</span><small class="notification-read-label"><i aria-hidden="true"></i>${notification.read ? 'Dibaca pelanggan' : 'Belum dibaca pelanggan'}</small></div><strong>${escapeHtml(notification.title)}</strong><p>${escapeHtml(notification.message)}</p><small>${escapeHtml(notification.date)}</small><button class="btn btn-ghost" type="button" data-action="delete-notification" data-notification="${notification.id}">Hapus</button></article>`).join("")}
+        ${getNotifications().map((notification) => `<article class="admin-notification-entry ${notification.read ? 'is-read' : 'is-unread'}"><div class="admin-notification-meta"><span>${escapeHtml(notification.type)}</span><small class="notification-read-label"><i aria-hidden="true"></i>${notification.read ? 'Dibaca pelanggan' : 'Belum dibaca pelanggan'}</small></div><strong>${escapeHtml(notification.title)}</strong><p>${escapeHtml(notification.message)}</p><small>${escapeHtml(reportTimestamp(notification.date))}</small><button class="btn btn-ghost" type="button" data-action="delete-notification" data-notification="${notification.id}">Hapus</button></article>`).join("")}
       </div>
     </div>
   </section>
 `;
 
-let reportPeriod = new Date().toISOString().slice(0, 7);
-const reportOrders = () => getOrders().filter((order) => {
-  const date = new Date(order.createdAt || order.created_at || order.date);
-  return !Number.isNaN(date.getTime()) && `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}` === reportPeriod;
+const currentReportMonth=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Jakarta'}).slice(0,7);
+let reportStart=currentReportMonth+'-01';
+let reportEnd=new Date(Number(currentReportMonth.slice(0,4)),Number(currentReportMonth.slice(5)),0,12).toLocaleDateString('sv-SE');
+const reportRange=()=>({start:reportStart,end:reportEnd});
+const reportOrders = () => getOrders().filter(order=>{
+ const date=new Date(order.createdAt||order.created_at||order.date);
+ if(Number.isNaN(date.getTime()))return false;
+ const day=date.toLocaleDateString('sv-SE',{timeZone:'Asia/Jakarta'});
+ return day>=reportStart&&day<=reportEnd;
 });
 const reportTimestamp = value => {
   if(!value)return 'Belum tercatat';
@@ -686,7 +693,7 @@ const renderReports = () => {
   const totalBilled = billable.reduce((sum,order)=>sum+orderTotals(order).afterDiscount,0);
   const totalPaid = billable.reduce((sum,order)=>sum+orderTotals(order).paid,0);
   const remaining = billable.reduce((sum,order)=>sum+orderTotals(order).remaining,0);
-  const periodLabel = new Date(reportPeriod+'-01T12:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+  const periodLabel = [reportStart,reportEnd].map(day=>new Date(day+'T12:00:00+07:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'})).join(' - ');
   const transactionsByDate=new Map();
   const displayedOrders=orders;
   for(const order of [...displayedOrders].sort((a,b)=>new Date(b.createdAt||b.date)-new Date(a.createdAt||a.date))){
@@ -698,7 +705,7 @@ const renderReports = () => {
   byCategory.sort((a,b)=>b.count-a.count || b.total-a.total);
   return `
     ${adminSectionTitle("Laporan Usaha", '<div class="admin-action-row"><button class="btn btn-blue" type="button" data-action="create-report">Buat Laporan</button><button class="btn btn-primary" type="button" data-action="export-orders">Ekspor Laporan</button></div>')}
-    <section class="admin-report-toolbar"><div><span class="admin-report-eyebrow">RINGKASAN PERIODE</span><h2>${escapeHtml(periodLabel)}</h2></div><label for="adminReportPeriod">Periode laporan<input type="month" id="adminReportPeriod" value="${reportPeriod}" required /></label></section>
+    <section class="admin-report-toolbar"><div><span class="admin-report-eyebrow">RINGKASAN PERIODE</span><h2>${escapeHtml(periodLabel)}</h2></div><div class="report-range-fields"><label>Dari tanggal<input type="date" id="adminReportStart" value="${reportStart}" max="${reportEnd}" required /></label><label>Sampai tanggal<input type="date" id="adminReportEnd" value="${reportEnd}" min="${reportStart}" required /></label></div></section>
     <section class="admin-report-summary" aria-label="Ringkasan laporan">
       <article><span>Total Pesanan</span><strong>${orders.length}</strong><small>${orders.filter(o=>o.status==='Selesai').length} selesai · ${orders.filter(o=>o.status==='Dibatalkan').length} dibatalkan</small></article>
       <article><span>Total Tagihan</span><strong>${money(totalBilled)}</strong><small>Pesanan selain dibatalkan</small></article>
@@ -869,11 +876,11 @@ const openOrderModal = (orderId) => {
     <div class="admin-order-detail-grid">
       <section>
         <h3>Informasi Pesanan</h3>
-        <dl class="admin-info-list"><dt>No. Pesanan</dt><dd>${order.id}</dd><dt>Pelanggan</dt><dd>${escapeHtml(order.customerName)}</dd><dt>No. Telepon</dt><dd>${escapeHtml(order.phone)}</dd><dt>Alamat</dt><dd>${escapeHtml(order.address)}</dd><dt>Pengambilan</dt><dd>${order.deliveryMethod}</dd><dt>File Desain</dt><dd>${escapeHtml(order.designFile)}<small>${escapeHtml(order.designStatus)}</small></dd><dt>Status</dt><dd>${statusPill(order.status)}</dd><dt>Pembayaran</dt><dd>${paymentPill(order.paymentStatus)}</dd></dl>
+        <dl class="admin-info-list"><dt>No. Pesanan</dt><dd>${order.id}</dd><dt>Pelanggan</dt><dd>${escapeHtml(order.customerName)}</dd><dt>No. Telepon</dt><dd>${escapeHtml(order.phone)}</dd><dt>Alamat</dt><dd>${escapeHtml(order.address)}</dd><dt>Catatan Pesanan</dt><dd style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(order.notes||order.catatan||'Tidak ada catatan')}</dd><dt>Pengambilan</dt><dd>${order.deliveryMethod}</dd><dt>File Desain</dt><dd>${escapeHtml(order.designFile)}<small>${escapeHtml(order.designStatus)}</small></dd><dt>Status</dt><dd>${statusPill(order.status)}</dd><dt>Pembayaran</dt><dd>${paymentPill(order.paymentStatus)}</dd></dl>
       </section>
       <section>
         <h3>Produk Dipesan</h3>
-        <table class="dash-table admin-table"><thead><tr><th>Produk</th><th>Qty</th><th>Subtotal</th></tr></thead><tbody>${order.items.map((item) => `<tr><td>${escapeHtml(item.productName || item.name || item.productId || "Produk")}<small>Orientasi: ${escapeHtml(item.specs?.orientation || item.specifications?.orientation || item.orientation || "-")}</small><small>Custom: ${escapeHtml(item.specs?.customType || "-")}</small><small>Catatan: ${escapeHtml(item.specs?.notes ?? item.customNotes ?? item.specifications?.customNotes ?? item.notes ?? "-")}</small></td><td>${item.qty}</td><td>${money(item.subtotal)}</td></tr>`).join("")}</tbody></table>
+        <table class="dash-table admin-table"><thead><tr><th>Produk</th><th>Qty</th><th>Subtotal</th></tr></thead><tbody>${order.items.map((item) => `<tr><td>${escapeHtml(item.productName || item.name || item.productId || "Produk")}<small>Custom: ${escapeHtml(item.specs?.customType || "-")}</small><small>Catatan: ${escapeHtml(item.specs?.notes ?? item.customNotes ?? item.specifications?.customNotes ?? item.notes ?? "-")}</small></td><td>${item.qty}</td><td>${money(item.subtotal)}</td></tr>`).join("")}</tbody></table>
         <dl class="admin-info-list admin-total-list"><dt>Total</dt><dd>${money(order.total)}</dd><dt>Diskon</dt><dd>- ${money(totals.discount)}</dd><dt>Total Akhir</dt><dd>${money(totals.afterDiscount)}</dd><dt>Sudah Dibayar</dt><dd>${money(totals.paid)}</dd><dt>Sisa</dt><dd>${money(totals.remaining)}</dd></dl>
       </section>
     </div>
@@ -1106,7 +1113,7 @@ const createReport = async () => {
   await saveReports([{
     id: `LAP-${new Date().getFullYear()}-${String(Date.now()).slice(-5)}`,
     type: "Laporan Pesanan & Pembayaran",
-    period: reportPeriod,
+    period: reportStart+' sampai '+reportEnd,
     summary: `${orders.length} pesanan, ${paidOrders.length} lunas, omzet ${money(revenue)}`,
     createdAt: nowStamp(),
   }, ...getReports()]);
@@ -1117,7 +1124,7 @@ const exportOrders = async () => {
   if (currentView === 'reports') {
     await runtime.flush();
     await runtime.refresh();
-    openReportPreview(buildReport(getOrders(), reportPeriod));
+    openReportPreview(buildReport(getOrders(), reportRange()));
     return;
   }
   const header = ["No Pesanan", "Tanggal", "Pelanggan", "Produk", "Total", "Status", "Pembayaran", "Pengambilan"];
@@ -1219,6 +1226,14 @@ adminContent.addEventListener("click", async (event) => {
   if (action === "check-gateway") await checkGateway(target.dataset.gateway);
   if (action === "save-testimonial") await saveTestimonialFromRow(target.dataset.testimonial);
   if (action === "delete-testimonial") await deleteTestimonial(target.dataset.testimonial);
+  if(action==='customer-status'){
+   const customer=getUsers().find(user=>user.id===target.dataset.customer);if(!customer)throw new Error('Pelanggan tidak ditemukan.');
+   const status=customer.status==='Nonaktif'?'aktif':'nonaktif';
+   if(await adminFeedback({title:status==='aktif'?'Aktifkan Pelanggan?':'Nonaktifkan Pelanggan?',message:'Akses akun akan berubah. Riwayat pesanan tetap tersimpan.',confirm:true})){
+    await runtime.api('/api/admin/customer-status',{method:'PATCH',body:{id:customer.id,status}});await runtime.refresh();render();
+   }
+  }
+
   if (action === "save-admin-user") await saveAdminUserFromRow(target.dataset.adminUser);
   if (action === "create-report") await createReport();
   if (action === "delete-notification") {
@@ -1356,9 +1371,10 @@ adminContent.addEventListener("change", (event) => {
 
 
 
-  if (event.target.id === "adminReportPeriod" && event.target.value) {
-    reportPeriod = event.target.value;
-    render();
+  if(['adminReportStart','adminReportEnd'].includes(event.target.id)){
+   const start=document.querySelector('#adminReportStart'),end=document.querySelector('#adminReportEnd');
+   if(!start.value||!end.value||start.value>end.value){event.target.setCustomValidity('Tanggal akhir harus sama atau setelah tanggal awal.');event.target.reportValidity();return;}
+   event.target.setCustomValidity('');reportStart=start.value;reportEnd=end.value;render();
   }
 });
 adminSearch.addEventListener("input", () => {

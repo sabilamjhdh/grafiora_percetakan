@@ -82,16 +82,21 @@ try {
     const version=new URL(import.meta.url).searchParams.get('v')||'reports-20261208';
     await import(`./${modules[page]}?v=${encodeURIComponent(version)}`);
   }
-  const menuToggle = document.querySelector('#adminMenuToggle');
-  menuToggle?.addEventListener('click', () => {
-    const open = document.querySelector('.admin-sidebar').classList.toggle('menu-open');
-    menuToggle.setAttribute('aria-expanded', String(open));
-    menuToggle.setAttribute('aria-label', open ? 'Tutup menu admin' : 'Buka menu admin');
-  });
-  document.querySelectorAll('.admin-nav button').forEach((button) => button.addEventListener('click', () => {
-    document.querySelector('.admin-sidebar').classList.remove('menu-open');
-    menuToggle?.setAttribute('aria-expanded', 'false');
-  }));
+
+  const menuToggle=document.querySelector('#adminMenuToggle');
+  if(menuToggle){
+   const sidebar=document.querySelector('.admin-sidebar');
+   const backdrop=document.createElement('button');backdrop.className='admin-nav-backdrop';backdrop.setAttribute('aria-label','Tutup menu');document.body.append(backdrop);
+   const mobile=()=>matchMedia('(max-width:900px)').matches;
+   const setOpen=open=>{document.body.classList.toggle('admin-nav-open',open);document.body.classList.toggle('admin-nav-closed',!open);sidebar.classList.toggle('menu-open',open);menuToggle.setAttribute('aria-expanded',String(open));menuToggle.setAttribute('aria-label',open?'Tutup menu admin':'Buka menu admin');};
+   const railToggle=document.createElement('button');railToggle.type='button';railToggle.className='icon-button admin-rail-toggle';railToggle.setAttribute('aria-label','Buka menu admin');railToggle.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';sidebar.prepend(railToggle);railToggle.onclick=()=>setOpen(true);
+   sidebar.querySelectorAll('.admin-nav button').forEach(button=>{button.title=button.textContent.trim();button.setAttribute('aria-label',button.textContent.trim());});
+   setOpen(!mobile());menuToggle.onclick=()=>setOpen(menuToggle.getAttribute('aria-expanded')!=='true');
+   document.querySelector('#adminMenuClose')?.addEventListener('click',()=>setOpen(false));backdrop.onclick=()=>setOpen(false);
+   document.addEventListener('keydown',event=>{if(event.key==='Escape')setOpen(false);});
+   document.querySelectorAll('.admin-nav button').forEach(button=>button.addEventListener('click',()=>{if(mobile())setOpen(false);}));
+  }
+
 } catch (error) {
   showError(`Koneksi Supabase belum siap: ${error.message}`);
 }

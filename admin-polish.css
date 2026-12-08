@@ -470,3 +470,5 @@ html[data-customer-theme="dark"] .report-detail-filters input,html[data-customer
 .new-product-rates{border:1px solid #ccd9ea;border-radius:8px;padding:12px;min-width:0}.new-product-rates legend{font-size:13px;font-weight:600}.new-product-rates p{font-size:12px;line-height:1.6}.new-rate-row{display:grid;grid-template-columns:1fr;gap:8px;padding:12px 0;border-bottom:1px solid #dce5ef}.new-product-rates>button{margin-top:12px;width:100%}#adminProductForm textarea{box-sizing:border-box;width:100%;font:inherit;padding:12px;border:1px solid #ccd9ea;border-radius:8px}
 
 .new-product-unit-prices{display:grid;grid-template-columns:1fr;gap:16px}#newProductPackagePrice{background:#edf3fa;color:#173552;font-weight:600}
+
+.report-range-fields{display:flex;gap:16px;flex-wrap:wrap}.report-range-fields label{display:grid;gap:8px;font-size:13px}@media(max-width:600px){.report-range-fields{width:100%;display:grid;grid-template-columns:1fr}.report-range-fields input{width:100%;box-sizing:border-box}}

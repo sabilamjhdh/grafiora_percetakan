@@ -8,7 +8,7 @@
     <link rel="icon" href="assets/Solo%20Percetakan%20Logo.png" type="image/png" />
     <link rel="stylesheet" href="css/styles.css?v=46" />
     <link rel="stylesheet" href="css/admin-polish.css?v=25" />
-      <link rel="stylesheet" href="css/responsive.css?v=30" />
+      <link rel="stylesheet" href="css/responsive.css?v=38" />
   <script src="js/customer-theme.js?v=3"></script>
   <script src="js/site-language.js?v=11" defer></script>
 <script type="module" src="js/visitor-statistics.js?v=2"></script>
@@ -16,12 +16,13 @@
   <body class="dashboard-page admin-dashboard">
     <div class="admin-shell">
       <aside class="admin-sidebar">
-        <a class="admin-brand" href="admin.html" aria-label="Dashboard admin Solo Percetakan">
+        <div class="admin-sidebar-heading"><a class="admin-brand" href="admin.html" aria-label="Dashboard admin Solo Percetakan">
           <img src="assets/Solo Percetakan Logo.png" alt="Solo Percetakan" />
           <span>Admin Panel</span>
         </a>
 
-        <button id="adminMenuToggle" class="icon-button admin-menu-toggle" type="button" aria-label="Buka menu admin" aria-expanded="false" aria-controls="adminNav">&#9776;</button>
+
+        <button type="button" id="adminMenuClose" class="icon-button" aria-label="Tutup menu admin" title="Tutup menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
         <nav id="adminNav" class="admin-nav" aria-label="Menu admin">
           <p class="admin-nav-group">UTAMA</p>
           <button class="active" type="button" data-view="overview"><svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Ringkasan</span></button>
@@ -48,6 +49,7 @@
 
       <section class="admin-workspace">
         <header class="admin-topbar">
+        <button id="adminMenuToggle" class="icon-button admin-menu-toggle" type="button" aria-label="Buka menu admin" aria-expanded="false" aria-controls="adminNav">&#9776;</button>
           <label class="admin-search">
             <span>Cari</span>
             <input id="adminSearch" type="search" placeholder="Cari pesanan, produk, pelanggan..." />
@@ -76,6 +78,6 @@
       </section>
     </div>
 
-    <script type="module" src="js/runtime.js?v=34"></script>
+    <script type="module" src="js/runtime.js?v=45"></script>
   </body>
 </html>

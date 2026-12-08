@@ -352,12 +352,20 @@ const paymentAmount = (order, kind) => {
   return kind === "dp" ? Math.max(0, Math.min(totals.remaining, totals.dp - totals.paid)) : totals.remaining;
 };
 const rejectionReason = (order) => order.paymentRejectionReason || order.rejectionReason || "";
+const gatewayGroup = method => {
+ const gateway=getGateways().find(g=>g.name===settlementMethodLabel(method));
+ const type=String(gateway?.type||'').trim().toLowerCase();
+ if(['e_wallet','e-wallet','ewallet','dompet digital'].includes(type))return 'E-Wallet';
+ if(type==='qris')return 'QRIS';
+ if(['cash','tunai'].includes(type)||method==='Cash')return 'Tunai';
+ return 'Transfer Bank';
+};
 const settlementOptions = (order) => {
   const activeGateways = getGateways()
     .filter((gateway) => gateway.status === "Aktif")
     .filter((gateway) => !realMode || gateway.name === "Cash di Toko" || Boolean(gateway.code?.trim()) && !["BCA-1234567890", "DANA/OVO/GOPAY-082180009297", "QRIS-SOLO-PERCETAKAN"].includes(gateway.code))
-    .map((gateway) => gateway.name === "Cash di Toko" ? "Cash" : gateway.name)
-    .filter((method) => order.deliveryMethod !== "Dikirim" || method !== "Cash");
+    .map((gateway) => ['cash','tunai'].includes(String(gateway.type).trim().toLowerCase())||gateway.name==='Cash di Toko' ? 'Cash' : gateway.name)
+    .filter((method) => gatewayGroup(method)!=='Tunai'||(order.deliveryMethod==='Ambil di Toko'&&canSettleOrder(order)));
   return realMode ? activeGateways : activeGateways.length ? activeGateways : ["Transfer Bank", "E-Wallet", "QRIS"];
 };
 const activeSettlementMethod = (order) => {
@@ -708,7 +716,7 @@ const openReadyDetail = (productId,designId) => {
   const options=specificationOptions(product);
   const choices=(key)=>[...new Set([draft.specifications[key],...options[key]].filter(Boolean))].map(value=>`<option value="${escapeHtml(value)}" ${value===draft.specifications[key]?'selected':''} ${variantUnavailable(product,key,value)?'disabled':''}>${escapeHtml(variantLabel(product,key,value))}</option>`).join('');
   const dialog=document.createElement('dialog');dialog.className='ready-product-dialog';
-  dialog.innerHTML=`<div class="ready-detail-heading"><h2>${escapeHtml(product.readyTitle||product.name)}</h2><button type="button" class="btn btn-ghost" data-close-ready>Tutup</button></div><div class="ready-detail-layout">${readyPreview(product)}<form class="ready-order-options"><p class="ready-detail-category">${escapeHtml(product.category)} · Siap Cetak</p><div class="ready-price-summary"><span>Total Harga</span><h3 data-ready-total></h3><small data-ready-unit></small></div><div class="spec-grid"><label>Ukuran<select data-ready-field="size">${choices('size')}</select></label><label>Bahan<select data-ready-field="paper">${choices('paper')}</select></label><label>Finishing<select data-ready-field="finish">${choices('finish')}</select></label><label>Jumlah ${isPieceProduct(product)?'pcs':'paket'}<input data-ready-field="qty" type="number" min="1" max="100000" step="1" required value="${draft.qty}" /></label></div>${isCard(product)?`<div class="spec-grid" data-ready-custom><label>Lebar (cm)<input data-ready-field="width" type="number" min="3" max="20" step="0.1" value="${draft.specifications.width||9}" /></label><label>Tinggi (cm)<input data-ready-field="height" type="number" min="3" max="20" step="0.1" value="${draft.specifications.height||5.5}" /></label></div><label>Orientasi<select data-ready-field="orientation"><option value="horizontal" ${draft.specifications.orientation!=='vertical'?'selected':''}>Horizontal</option><option value="vertical" ${draft.specifications.orientation==='vertical'?'selected':''}>Vertikal</option></select></label>`:''}<p class="ready-file-label">Desain: ${escapeHtml(product.readyDesignName)}</p><p data-ready-error role="alert"></p><button type="button" class="btn btn-blue btn-full" data-action="ready-checkout" data-product="${escapeHtml(productId)}" data-design="${escapeHtml(designId)}">Pesan Sekarang</button></form></div>`;
+  dialog.innerHTML=`<div class="ready-detail-heading"><h2>${escapeHtml(product.readyTitle||product.name)}</h2><button type="button" class="btn btn-ghost" data-close-ready>Tutup</button></div><div class="ready-detail-layout">${readyPreview(product)}<form class="ready-order-options"><p class="ready-detail-category">${escapeHtml(product.category)} · Siap Cetak</p><div class="ready-price-summary"><span>Total Harga</span><h3 data-ready-total></h3><small data-ready-unit></small></div><div class="spec-grid"><label>Ukuran<select data-ready-field="size">${choices('size')}</select></label><label>Bahan<select data-ready-field="paper">${choices('paper')}</select></label><label>Finishing<select data-ready-field="finish">${choices('finish')}</select></label><label>Jumlah ${isPieceProduct(product)?'pcs':'paket'}<input data-ready-field="qty" type="number" min="1" max="100000" step="1" required value="${draft.qty}" /></label></div>${isCard(product)?`<div class="spec-grid" data-ready-custom><label>Lebar (cm)<input data-ready-field="width" type="number" min="3" max="20" step="0.1" value="${draft.specifications.width||9}" /></label><label>Tinggi (cm)<input data-ready-field="height" type="number" min="3" max="20" step="0.1" value="${draft.specifications.height||5.5}" /></label></div><input type="hidden" data-ready-field="orientation" value="horizontal">`:''}<p class="ready-file-label">Desain: ${escapeHtml(product.readyDesignName)}</p><p data-ready-error role="alert"></p><button type="button" class="btn btn-blue btn-full" data-action="ready-checkout" data-product="${escapeHtml(productId)}" data-design="${escapeHtml(designId)}">Pesan Sekarang</button></form></div>`;
   const update=()=>{
     const next={...draft,specifications:{...draft.specifications}};
     dialog.querySelectorAll('[data-ready-field]').forEach(control=>{
@@ -877,7 +885,7 @@ const renderCardDetail = (product) => {
         <h1>Kartu Nama</h1>
         <p class="product-description">${escapeHtml(product.description || 'Kartu nama untuk identitas bisnis dan profesional, dengan pilihan bahan, finishing, dan ukuran sesuai kebutuhan Anda.')}</p>
         <strong class="detail-price" data-card-unit-price>${money(quote.unitPrice)} <small>/ pcs</small></strong>
-        <fieldset class="orientation-field"><legend>Orientasi</legend><div class="orientation-control">${[['horizontal','Horizontal'],['vertical','Vertikal']].map(([value,label]) => `<button type="button" data-action="card-orientation" data-orientation="${value}" aria-pressed="${draft.specifications.orientation === value}"><span class="orientation-symbol ${value}" aria-hidden="true"></span>${label}</button>`).join('')}</div></fieldset>
+        
         <div class="spec-grid">
           <label>Ukuran <select data-specification="size"><option ${draft.specifications.size !== 'Custom' ? 'selected' : ''}>9 x 5.5 cm</option><option ${draft.specifications.size === 'Custom' ? 'selected' : ''}>Custom</option></select></label>
           <label>Bahan <select data-specification="paper">${options(config.materialPrices,draft.specifications.paper)}</select><small class="spec-rate" data-material-rate></small></label>
@@ -972,6 +980,8 @@ const renderUpload = () => {
         <div class="upload-actions">
           <button class="btn btn-ghost" type="button" data-view="detail">Kembali</button>
           <button class="btn btn-primary" type="button" data-action="add-cart" data-product="${product.id}">Lanjut ke Keranjang</button>
+          <button class="btn btn-blue" type="button" data-action="upload-checkout" data-product="${product.id}">Checkout</button>
+          <p class="checkout-note">Desain wajib berhasil diunggah sebelum checkout.</p>
         </div>
       </div>
       <aside class="guide-card">
@@ -1016,7 +1026,7 @@ const renderCheckout = () => {
   const {discount,dp,promotionDiscount,pointsUsed} = checkoutBenefits(total,balance,checkoutUsePoints);
   const savedAddress=selectedAddress(metadata());
   checkoutContact ||= { name:savedAddress?.name||displayName(),phone:savedAddress?.phone||metadata().phone||'',address:savedAddress?.address||metadata().address||'',addressId:savedAddress?.id,notes:'',region:savedAddress?.region||'Jakarta Timur',customRegion:savedAddress?.customRegion||'' };
-  const methods = [...new Set(['BCA', 'BRI', 'BNI', 'Mandiri', 'ShopeePay', 'OVO', 'GoPay', ...settlementOptions({ deliveryMethod: checkoutDeliveryMethod }).filter(method => method !== 'Cash')])];
+  const methods = [...new Set(settlementOptions({ deliveryMethod: checkoutDeliveryMethod }))];
   if (!methods.includes(checkoutPaymentMethod)) checkoutPaymentMethod = methods[0] || '';
   const destination = getGateways().find(gateway => gateway.name === checkoutPaymentMethod)?.code || '';
   const ready = Boolean(checkoutEvidence?.id && settlementOptions({ deliveryMethod: checkoutDeliveryMethod }).includes(checkoutPaymentMethod) && checkoutPaymentMethod !== 'Cash');
@@ -1024,7 +1034,7 @@ const renderCheckout = () => {
     ${sectionTitle("Checkout - Pembayaran DP")}
     <div class="checkout-steps"><span class="done">1 Data Pesanan</span><span class="active">2 Pembayaran DP</span><span>3 Selesai</span></div>
     <section class="checkout-layout checkout-complete">
-      <div class="checkout-card"><div class="checkout-section-heading"><h2>Ringkasan Pesanan</h2><button class="text-button" type="button" data-view="cart">Ubah Pesanan</button></div>
+      <div class="checkout-card"><div class="checkout-section-heading"><h2>Ringkasan Pesanan</h2><button class="text-button" type="button" data-action="edit-checkout-orders">Ubah Pesanan</button></div>
         ${selectedCartItems().map(item => `<article class="checkout-line">${item.readyDesignTitle ? readyPreview({readyDesignId:item.fileId,readyTitle:item.readyDesignTitle}) : productThumb(productById(item.productId))}<div><strong>${escapeHtml(productById(item.productId).name)}</strong><p>${item.qty} ${escapeHtml(itemPackageLabel(item))}</p><p>${escapeHtml(specificationText(item))}</p><small>Desain: ${escapeHtml(item.file?.name || 'Belum diunggah')}</small>${item.notes ? `<p>Keterangan: ${escapeHtml(item.notes)}</p>` : ''}</div><strong>${money(itemQuote(item).subtotal)}</strong></article>`).join('')}
         <dl><dt>Total Produk</dt><dd>${money(total)}</dd>${promotionDiscount ? `<dt>Diskon 10%</dt><dd>- ${money(promotionDiscount)}</dd>` : ''}${pointsUsed ? `<dt>Potongan Poin (${pointsUsed} poin)</dt><dd>- ${money(pointsUsed)}</dd>` : ''}${discount ? `<dt>Total Setelah Potongan</dt><dd>${money(total-discount)}</dd>` : ''}<dt>DP 50%</dt><dd>${money(dp)}</dd><dt>Sisa Pelunasan</dt><dd>${money(total - discount - dp)}</dd></dl>
         <section class="checkout-points"><label><input type="checkbox" name="useCheckoutPoints" ${checkoutUsePoints ? 'checked' : ''} ${balance ? '' : 'disabled'} /> Gunakan poin saya</label><p>Saldo ${balance} poin · 1 poin = Rp1. Dapat digabung dengan diskon 10%. Maksimal sebesar total produk setelah diskon dikurangi Rp1.</p>${pointsUsed ? `<strong>Potongan ${money(pointsUsed)}</strong>` : ''}</section>
@@ -1034,7 +1044,7 @@ const renderCheckout = () => {
         <label class="field">Catatan Pesanan (opsional)<textarea data-checkout-contact="notes" rows="2" maxlength="2000">${escapeHtml(checkoutContact.notes)}</textarea></label>
       </div>
       <div class="checkout-card checkout-payment"><h2>Pembayaran DP</h2><div class="pay-total"><span>DP 50% dari total setelah diskon</span><strong>${money(dp)}</strong></div><h3>Metode Pembayaran</h3>
-        <div class="checkout-payment-groups">${[['Transfer Bank', methods.filter(method => !['ShopeePay','OVO','GoPay','E-Wallet'].includes(method))], ['E-Wallet', methods.filter(method => ['ShopeePay','OVO','GoPay','E-Wallet'].includes(method))]].map(([title, choices]) => `<fieldset><legend>${title}</legend><div class="delivery-options checkout-method-list">${choices.map(method => `<label><input type="radio" name="paymentMethod" value="${escapeHtml(method)}" ${checkoutPaymentMethod === method ? 'checked' : ''} />${escapeHtml(settlementMethodLabel(method))}</label>`).join('')}</div></fieldset>`).join('')}</div>
+        <div class="checkout-payment-groups">${['Transfer Bank','E-Wallet','QRIS','Tunai'].map(title=>[title,methods.filter(method=>gatewayGroup(method)===title)]).filter(([,choices])=>choices.length).map(([title, choices]) => `<fieldset><legend>${title}</legend><div class="delivery-options checkout-method-list">${choices.map(method => `<label><input type="radio" name="paymentMethod" value="${escapeHtml(method)}" ${checkoutPaymentMethod === method ? 'checked' : ''} />${escapeHtml(settlementMethodLabel(method))}</label>`).join('')}</div></fieldset>`).join('')}</div>
         ${checkoutPaymentMethod && checkoutPaymentMethod !== 'Cash' ? `<div class="checkout-destination"><h3>Tujuan Pembayaran</h3>${renderGatewayDestination(checkoutPaymentMethod, destination)}</div><label class="field">Bukti Pembayaran DP<input id="checkoutEvidence" type="file" accept=".jpg,.jpeg,.png,.pdf" /><small>JPG, PNG atau PDF, maksimal 10 MB.</small></label><p class="checkout-file">${escapeHtml(checkoutEvidence?.name || 'Belum ada bukti pembayaran')}</p>` : checkoutPaymentMethod === 'Cash' ? '<p class="checkout-note">DP tunai dibayar di toko. Status pembayaran tetap menunggu verifikasi sampai admin mencatat uang yang diterima.</p>' : ''}
         <button class="btn btn-primary btn-full" type="button" data-action="pay-dp" ${ready ? '' : 'disabled'}>Checkout</button><button class="btn btn-ghost btn-full" type="button" data-view="cart">Kembali ke Keranjang</button>
       </div>
@@ -1109,7 +1119,7 @@ const renderOrderDetail = () => {
     <section class="order-detail-grid polished-order-detail">
       <div class="timeline-card order-info-card">
         <h2>Informasi Pesanan</h2>
-        <dl><dt>Nama Pemesan</dt><dd>${escapeHtml(order.customerName || order.customerEmail || "-")}</dd><dt>No. Telepon</dt><dd>${escapeHtml(order.phone ?? "-")}</dd><dt>Alamat</dt><dd>${escapeHtml(order.address ?? "-")}</dd><dt>File Desain</dt><dd>${escapeHtml(order.designFile)} (${escapeHtml(order.designStatus)})</dd><dt>Metode Pengambilan</dt><dd>${escapeHtml(order.deliveryMethod)}</dd><dt>Metode Pembayaran</dt><dd>${escapeHtml(order.paymentMethod || "-")}</dd><dt>Status Pembayaran</dt><dd>${escapeHtml(paymentStatusLabel(order))} (${money(order.paymentStatus === "Menunggu Verifikasi DP" ? dp : paid)})</dd></dl>
+        <dl><dt>Nama Pemesan</dt><dd>${escapeHtml(order.customerName || order.customerEmail || "-")}</dd><dt>No. Telepon</dt><dd>${escapeHtml(order.phone ?? "-")}</dd><dt>Alamat</dt><dd>${escapeHtml(order.address ?? "-")}</dd><dt>File Desain</dt><dd>${escapeHtml(order.designFile)} (${escapeHtml(order.designStatus)})</dd><dt>Catatan Pesanan</dt><dd style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(order.notes||order.catatan||'Tidak ada catatan')}</dd><dt>Metode Pengambilan</dt><dd>${escapeHtml(order.deliveryMethod)}</dd><dt>Metode Pembayaran</dt><dd>${escapeHtml(order.paymentMethod || "-")}</dd><dt>Status Pembayaran</dt><dd>${escapeHtml(paymentStatusLabel(order))} (${money(order.paymentStatus === "Menunggu Verifikasi DP" ? dp : paid)})</dd></dl>
         ${rejectionReason(order) ? `<p class="order-notice danger">Alasan penolakan: ${escapeHtml(rejectionReason(order))}</p>` : ""}
       </div>
       <div class="checkout-card order-products-card">
@@ -1445,6 +1455,7 @@ const settleOrder = async (orderId) => {
   const method = activeSettlementMethod(order);
   const methodLabel = settlementMethodLabel(method);
   if (!method) throw new Error("Tidak ada metode pembayaran aktif.");
+  if (gatewayGroup(method)==='Tunai' && kind==='dp') throw new Error("Pembayaran DP harus menggunakan metode nontunai.");
   if (method === "Cash" && order.deliveryMethod !== "Ambil di Toko") throw new Error("Cash hanya tersedia untuk ambil di toko.");
   if (method !== "Cash" && !settlementEvidence?.id) throw new Error("Unggah bukti pembayaran terlebih dahulu.");
   saveOrders(getOrders().map((item) => item.id === orderId ? { ...item, paymentStatus: kind === "dp" ? "Menunggu Verifikasi DP" : "Menunggu Verifikasi Pelunasan", paymentMethod: methodLabel, paymentEvidenceId: method === "Cash" ? null : settlementEvidence.id, paymentProof: method === "Cash" ? null : settlementEvidence.id } : item));
@@ -1502,7 +1513,8 @@ const cancelOrder = async (orderId) => {
   render();
 };
 
-const addToCart = async (productId) => {
+const addToCart = async (productId, directCheckout=false) => {
+  if(directCheckout&&!uploadedFile?.id)throw new Error('Unggah file desain terlebih dahulu sebelum checkout.');
   const product = productById(productId);
   const draft = productDraft(product);
   const cart = getCart();
@@ -1515,11 +1527,20 @@ const addToCart = async (productId) => {
   } else {
     cart.push({ id: crypto.randomUUID(), productId, qty: draft.qty, packSize: packageSize(product), specifications: { ...draft.specifications }, notes: draft.notes || '', ...quote, selected: true, fileId: uploadedFile?.id || null, file: uploadedFile });
   }
+  if(directCheckout){const selectedId=existing?.id||cart[cart.length-1].id;cart.forEach(item=>item.selected=item.id===selectedId);}
   saveCart(cart);
   await flush();
   uploadedFile = null;
   uploadedFileName = "";
-  await setView("cart");
+  if(directCheckout)checkoutEvidence=null;
+  await setView(directCheckout?"checkout":"cart");
+};
+const openCheckoutEditor = () => {
+ const items=selectedCartItems();if(!items.length)return;
+ if(items.length===1){openCartDetail(items[0].id);return;}
+ const chooser=document.createElement('dialog');chooser.className='store-order-dialog';
+ chooser.innerHTML=`<h2>Ubah Pesanan</h2><p>Pilih produk yang ingin diubah.</p>${items.map(item=>`<p><button type="button" class="btn btn-ghost" data-edit-item="${escapeHtml(item.id)}">${escapeHtml(productById(item.productId).name)} - ${item.qty} ${escapeHtml(item.quantityUnit||'pcs')}</button></p>`).join('')}<button type="button" class="btn btn-ghost" data-close>Batal</button>`;
+ document.body.append(chooser);chooser.onclose=()=>chooser.remove();chooser.querySelector('[data-close]').onclick=()=>chooser.close();chooser.addEventListener('click',event=>{const button=event.target.closest('[data-edit-item]');if(button){chooser.close();openCartDetail(button.dataset.editItem);}});chooser.showModal();
 };
 const openCartDetail = (id) => {
   const original = getCart().find(item => item.id === id);
@@ -1532,7 +1553,7 @@ const openCartDetail = (id) => {
   dialog.id = 'cartDetailDialog';
   dialog.setAttribute('aria-labelledby', 'cartDetailTitle');
   const select = (key, title) => `<label>${title}<select name="${key}">${[...new Set([draft.specifications[key], ...options[key]])].filter(Boolean).map(value => `<option value="${escapeHtml(value)}" ${variantUnavailable(product,key,value) ? "disabled" : ""} ${value === draft.specifications[key] ? 'selected' : ''}>${escapeHtml(variantLabel(product,key,value))}</option>`).join('')}</select></label>`;
-  dialog.innerHTML = `<form><h2 id="cartDetailTitle">Detail ${escapeHtml(product.name)}</h2><div class="spec-grid">${select('size','Ukuran')}${select('paper','Bahan')}${select('finish','Finishing')}<label>Jumlah (${isPieceProduct(product) ? 'pcs' : 'paket'})<input name="qty" type="number" min="1" max="100000" step="1" required value="${draft.qty}" /></label>${isCard(product) ? `<label>Orientasi<select name="orientation"><option value="horizontal" ${draft.specifications.orientation === 'horizontal' ? 'selected' : ''}>Horizontal</option><option value="vertical" ${draft.specifications.orientation === 'vertical' ? 'selected' : ''}>Vertikal</option></select></label><label data-custom>Lebar (cm)<input name="width" type="number" min="3" max="20" step="0.1" value="${draft.specifications.width || 9}" /></label><label data-custom>Tinggi (cm)<input name="height" type="number" min="3" max="20" step="0.1" value="${draft.specifications.height || 5.5}" /></label>` : ''}</div><label class="field">Unggah Desain<input name="design" type="file" accept=".pdf,.jpg,.jpeg,.png,.cdr,.ai" /><small data-file-name></small></label><label class="field">Keterangan (opsional)<textarea name="notes" rows="3" maxlength="2000">${escapeHtml(draft.notes || '')}</textarea></label><strong data-total></strong><p data-error role="status"></p><div class="cart-detail-actions"><button type="button" class="btn btn-ghost" data-close>Batal</button><button type="submit" class="btn btn-primary">Simpan Perubahan</button></div></form>`;
+  dialog.innerHTML = `<form><h2 id="cartDetailTitle">Detail ${escapeHtml(product.name)}</h2><div class="spec-grid">${select('size','Ukuran')}${select('paper','Bahan')}${select('finish','Finishing')}${!isCard(product)&&product.id!=='banner'?`<label>Satuan Pesanan<select name="orderUnit"><option value="pcs" ${draft.orderUnit==='pcs'||(!draft.orderUnit&&isPieceProduct(product))?'selected':''}>pcs</option><option value="paket" ${draft.orderUnit==='paket'||(!draft.orderUnit&&!isPieceProduct(product))?'selected':''}>Paket (100 pcs)</option></select></label>`:''}<label>Jumlah (${isPieceProduct(product) ? 'pcs' : 'paket'})<input name="qty" type="number" min="1" max="100000" step="1" required value="${draft.qty}" /></label>${isCard(product) ? `<input type="hidden" name="orientation" value="horizontal"><label data-custom>Lebar (cm)<input name="width" type="number" min="3" max="20" step="0.1" value="${draft.specifications.width || 9}" /></label><label data-custom>Tinggi (cm)<input name="height" type="number" min="3" max="20" step="0.1" value="${draft.specifications.height || 5.5}" /></label>` : ''}</div><label class="field">Unggah Desain<input name="design" type="file" accept=".pdf,.jpg,.jpeg,.png,.cdr,.ai" /><small data-file-name></small></label><label class="field">Keterangan (opsional)<textarea name="notes" rows="3" maxlength="2000">${escapeHtml(draft.notes || '')}</textarea></label><strong data-total></strong><p data-error role="status"></p><div class="cart-detail-actions"><button type="button" class="btn btn-ghost" data-close>Batal</button><button type="submit" class="btn btn-primary">Simpan Perubahan</button></div></form>`;
   document.body.append(dialog);
   const form = dialog.querySelector('form');
   const errorText = dialog.querySelector('[data-error]');
@@ -1540,6 +1561,7 @@ const openCartDetail = (id) => {
   const fileName = () => { dialog.querySelector('[data-file-name]').textContent = draft.file?.name || 'Belum ada desain. Dapat dilengkapi sebelum checkout. Maksimal 10 MB.'; };
   const update = () => {
     draft.qty = Number(form.elements.qty.value);
+    if(form.elements.orderUnit)draft.orderUnit=form.elements.orderUnit.value;
     for (const key of ['size','paper','finish','orientation','width','height']) {
       if (form.elements[key]) draft.specifications[key] = ['width','height'].includes(key) ? Number(form.elements[key].value) : form.elements[key].value;
     }
@@ -1722,6 +1744,7 @@ content.addEventListener("click", (event) => {
   if (!target) return;
   const view = target.dataset.view;
   const action = target.dataset.action;
+  if(action==='edit-checkout-orders'){openCheckoutEditor();return;}
   const productId = target.dataset.product;
   if (target.hasAttribute('data-remove-profile-photo')) {
     runAction(target, async () => {
@@ -1828,6 +1851,7 @@ content.addEventListener("click", (event) => {
   }
   if (action === "toggle-favorite") runAction(target,()=>toggleFavorite(productId,target.dataset.design));
   if (action === "add-cart") runAction(target, () => addToCart(productId));
+  if (action === "upload-checkout") runAction(target, () => addToCart(productId,true));
   if (action === "qty-plus") changeQty(productId, 1);
   if (action === "qty-minus") changeQty(productId, -1);
   if (action === "remove-cart-request") openRemoveConfirm(productId);
@@ -2132,3 +2156,15 @@ content.addEventListener('input',event=>{
 });
 
 content.addEventListener('change',event=>{if(event.target.id==='orderUnitChoice'){const draft=productDraft(productById(selectedProductId));draft.orderUnit=event.target.value;draft.qty=1;content.querySelector('#productPackageQty').value=1;updateDetailSummary();}});
+
+let syncingGateways=false;
+async function syncPaymentGateways(){
+ if(!realMode||syncingGateways||document.hidden)return;
+ syncingGateways=true;
+ try{const before=JSON.stringify(getGateways());await runtime.refresh();if(before!==JSON.stringify(getGateways())){
+   if(currentView==='checkout')render();
+   else if(document.querySelector('.payment-modal'))refreshPaymentModal();
+ }}catch{}finally{syncingGateways=false;}
+}
+window.addEventListener('focus',syncPaymentGateways);
+setInterval(syncPaymentGateways,8000);
