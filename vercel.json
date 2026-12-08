@@ -4,5 +4,6 @@
   "buildCommand": "node scripts/build-static.cjs",
   "installCommand": "",
   "outputDirectory": "dist",
-  "cleanUrls": false
+  "cleanUrls": true,
+  "trailingSlash": false
 }
